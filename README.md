@@ -12,9 +12,9 @@ Crews spray stencils onto district walls, cover rivals cell by cell and fight fo
 
 | Path | What it is |
 |---|---|
-| [`stylus/`](stylus) | `WallEngine` — Stylus (Rust) contract: packed 32×32 walls, quoting, covering, control shares, on-chain SVG, wall reset |
-| [`contracts/`](contracts) | Foundry project: `PixoGame`, `PaintShop`, `CrewRegistry`, `TemplateRegistry`, `SeasonManager`, mocks, deploy script, 76 tests |
-| [`web/`](web) | Next.js 16 app: landing page, playable wall, crews, stencils, wallet/USDG flows, big-screen mode (local prototype demo) |
+| [`stylus/`](stylus) | `WallEngine` — Stylus (Rust) contract: packed 32×32 walls, quoting, covering, control shares, on-chain SVG, wall reset (14 tests, WASM build; waiting for Stylus activation to resume) |
+| [`contracts/`](contracts) | Foundry project: `PixoGame`, `PaintShop`, `CrewRegistry`, `TemplateRegistry`, `SeasonManager`, `WallEngineSolidity` (1:1 fallback engine), mocks, deploy script, 92 tests |
+| [`web/`](web) | Next.js 16 app: landing, local playable demo (`/play`), **live on-chain page (`/live`)** wired to Arbitrum Sepolia via viem, crews, stencils, wallet, big-screen mode |
 | [`indexer/`](indexer) | viem-based block indexer + JSON API (`/health`, `/state`, `/walls`, `/events`) |
 | [`docs/`](docs) | Architecture, economy, threat model, testing, deployment guide, submission kit |
 | [`scripts/`](scripts) | WSL tooling setup, local anvil deploy verification |
@@ -74,12 +74,38 @@ Local devnets and Arbitrum Sepolia have no native USDG, so `MockUSDG` (same 6-de
 | Area | Status |
 |---|---|
 | Stylus `WallEngine` | **14/14 Rust tests pass** (`cargo test`, native Stylus TestVM). Builds for `wasm32-unknown-unknown` release. ABI export verified. |
-| Solidity | **76/76 Foundry tests pass** (unit + fuzz on PaintShop, CrewRegistry, TemplateRegistry, SeasonManager, PixoGame integration). |
-| Deploy script | `Deploy.s.sol` runs end-to-end on a local anvil chain: deploys the stack, wires modules, seeds 10 official templates and starts season 1. |
-| Frontend | Next.js 16 production build passes (6 routes). Checked at 1440×900 and 390×844: no horizontal overflow, no console errors. |
-| Indexer | TypeScript build passes; serves `/health`, `/state`, `/walls`, `/events` (verified locally in empty-state mode). |
-| **Local prototype demo** | The web app currently runs in **clearly-labelled local demo mode**: balances, rival moves and sprays are simulated in `localStorage` with the same rules and encodings as the contracts. **It is not yet wired to live chain transactions.** |
-| **Public deployment** | **Not done yet**: Arbitrum Sepolia / Arbitrum One deployment needs a funded deploy key, then a public web URL, demo video and X post for submission. |
+| Solidity | **92/92 Foundry tests pass** across 6 suites (PaintShop, CrewRegistry, TemplateRegistry, SeasonManager, PixoGame integration, WallEngineSolidity). |
+| **Live on Arbitrum Sepolia** | **Deployed and smoke-tested end-to-end** — see addresses and tx hashes below. All 7 contracts are **Sourcify exact-match verified**. |
+| Deploy script | `Deploy.s.sol` runs end-to-end on local anvil and on Arbitrum Sepolia (7 contracts, 10 templates, season 1). |
+| Frontend | Next.js 16 production build passes (7 app routes + icon). Local demo (`/play`, crews, stencils, wallet, big screen) checked at 1440×900 and 390×844 with no overflow/errors. **`/live` reads the real Arbitrum Sepolia deployment via viem**: live walls, season countdown, pools, on-chain templates, crews, stroke events; wallet connect + injected-wallet transactions for create/join crew, faucet, mint test USDG, buy paint, spray, sponsor pool, claim royalties. Live read-only view verified headlessly (desktop + 390 px mobile, 0 errors); wallet signing requires a browser wallet to test manually. |
+| Indexer | TypeScript build passes; running against the Arbitrum Sepolia deployment it indexes crews, 10 templates, season, pool, walls and stroke events (`/state`, `/walls`, `/events` verified). |
+
+### Arbitrum Sepolia deployment (chain `421614`, 2026-12-28)
+
+> **Stylus activation is paused protocol-wide.** On 2026-10-02 the Arbitrum Security Council paused new Stylus activations on Arbitrum One/Nova; Arbitrum Sepolia followed. `cargo stylus deploy` on Sepolia fails with `Stylus activations appear to be paused on this chain (activation gas charge is 18446744073709551615)`. The Rust/Stylus engine remains in [`stylus/`](stylus) (14 tests, WASM built) and is ready to activate once the pause lifts; the live testnet deployment uses [`WallEngineSolidity.sol`](contracts/src/WallEngineSolidity.sol), a 1:1 Solidity implementation of the same `IWallEngine` ABI, packing, pricing, tie-breaking and SVG.
+
+| Contract | Address |
+|---|---|
+| `WallEngineSolidity` | `0x128D2773f42644E3D445F00e7DD19BC445AB903F` |
+| `MockUSDG` (6-dec test USDG) | `0xbE3048aB9F3867D5a7Fd21cCED2f115d7DdD2ED0` |
+| `PaintShop` | `0xfCE1e5cF623055b38CFb5BebEF00906C2f5c379A` |
+| `CrewRegistry` | `0x9a9FDC380fd931f7247748F24B122f8352CE7BFe` |
+| `TemplateRegistry` | `0x3492086577B012DCE918918ec70f14979FC8974A` |
+| `SeasonManager` | `0xdf460b152062C990aB26D2f750f358f9aa6Ed978` |
+| `PixoGame` | `0xBD8A2b63F75Fb6Dc3784130E3a6E641b90250D1B` |
+
+Deployer / owner / treasury / artist: `0x47193859ec1a551543f5D70B4D7Cd693731e9aaD`.
+
+**Live smoke test (real transactions on Arbitrum Sepolia):** created crew “Bloco do Sul”, claimed daily paint, minted 5 MockUSDG, approved PaintShop/TemplateRegistry/SeasonManager, bought 1 USDG of paint, sprayed free stencil #1 (Moldura) and paid stencil #6 (Cruz, 0.25 USDG royalty), creator claimed the royalty, and sponsored the Sé district pool with 2 USDG. On-chain result: `crewOf(deployer)=1`, `topCrew(0)=1`, `controlShare(0,1)=25`, `paintBalance=1075`, `pools(1,0)=2 USDG`, template #6 `uses=1`.
+
+Sample tx hashes:
+- `paint` free Moldura: `0xea3015619169d4af321b2cbef2d4ccadf4edb7f1eeb18bee77551fd598a59b26`
+- `paint` paid Cruz: `0x58c54d22ca4a90e5e099594f0b7d5b1d260103898cd69ed87c40b4f226403bef`
+- `buyPaint`: `0x68daff398ce0888d27b98ec329b8c6741b48c2626914adabe1b50cd008793e8a`
+- `sponsorPool`: `0xaa4e588ba7e5f5db781d5aa7ab34bb149b361e86dd381c86af468e269bc50f00`
+- Full deployment + smoke log: [`docs/DEPLOYMENTS.md`](docs/DEPLOYMENTS.md).
+
+Still open: public web/indexer hosting, manual wallet-extension E2E on a hosted domain, Arbiscan UI verification (Sourcify exact match already done), Arbitrum One mainnet deployment (needs budget; Stylus activation remains paused), Safe multisig ownership, demo video, X post, HackQuest submission.
 
 ### Quick start
 
@@ -91,9 +117,13 @@ cargo build --release --target wasm32-unknown-unknown
 
 # 2) Solidity contracts
 cd ../contracts
-forge test                     # 76 tests
+forge test                     # 92 tests
 # local anvil end-to-end deploy (from repo root):
 bash scripts/test-deploy-local.sh
+# live Arbitrum Sepolia deploy / verify / smoke (needs .secrets/deployer.key with test ETH):
+bash scripts/deploy-sepolia.sh
+bash scripts/verify-deployment.sh
+bash scripts/smoke-sepolia.sh
 
 # 3) Web app (local prototype demo)
 cd ../web
@@ -112,11 +142,12 @@ On Windows, Foundry and Rust can run inside WSL (`scripts/wsl-setup.sh` + `scrip
 
 ## Deploy status & next steps
 
-The full deployment runbook is in [`docs/DEPLOYMENTS.md`](docs/DEPLOYMENTS.md). In short:
+**Done:** Arbitrum Sepolia deployment (`deployments/421614.json`), Sourcify verification of all 7 contracts, live smoke test with 11 transactions, live indexer verification.
 
-1. Deploy `WallEngine` via `cargo stylus deploy` with constructor arg `owner = deployer`.
-2. Run `forge script script/Deploy.s.sol:Deploy --rpc-url <rpc> --broadcast` with `PRIVATE_KEY`, `WALL_ENGINE_ADDRESS`, and (for mainnet) the default real USDG address. The script calls `wallEngine.setGame(pixoGame)` on the engine.
-3. Wire the deployed addresses into the web app / indexer (next engineering step).
+**Next:**
+1. Host the web app (Vercel) + indexer publicly and run a manual wallet-extension pass on the hosted domain (MetaMask/Rabby on Arbitrum Sepolia).
+2. Re-deploy the Stylus `WallEngine` as soon as Stylus activations resume, or extend to Arbitrum One / Robinhood Chain when funded and unblocked. `WallEngineSolidity` exposes the identical `IWallEngine` ABI, so only the engine address changes.
+3. Verify on Arbiscan (Sourcify exact match already done; an Etherscan API key is needed for Arbiscan UI verification), and transfer ownership to a Safe multisig.
 4. Record the 3-minute demo, publish repo + site + X thread, submit on HackQuest before **2027-02-28 23:59 São Paulo time**.
 
 Known limitations and trust assumptions are documented in [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md). This code is an unaudited hackathon prototype.

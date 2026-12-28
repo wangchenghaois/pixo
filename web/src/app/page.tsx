@@ -102,12 +102,12 @@ export default function LandingPage() {
               cell by cell, and hold your district until the season ends — settled in USDG on Arbitrum.
             </p>
             <div className="hero-actions">
-              <Link href="/play" className="btn btn-primary">
-                Enter the wall
+              <Link href="/live" className="btn btn-primary">
+                Spray on live wall
                 <span aria-hidden="true">→</span>
               </Link>
-              <Link href="/templates" className="btn btn-secondary">
-                Browse stencils
+              <Link href="/play" className="btn btn-secondary">
+                Try local demo
               </Link>
             </div>
             <dl className="hero-facts">
@@ -293,20 +293,20 @@ export default function LandingPage() {
 
               <article className="rail-card">
                 <div className="rail-card-head">
-                  <span className="rail-label">Arbitrum One · chain {ARBITRUM_ONE_CHAIN_ID}</span>
+                  <span className="rail-label">Live on Arbitrum Sepolia · One next</span>
                   <span className="arb-mark" aria-hidden="true">
                     ◆
                   </span>
                 </div>
                 <h3>Low fees make small tags possible.</h3>
                 <p>
-                  Sprays are priced in paint credits, not gas auctions. Develop on Arbitrum Sepolia, launch on
-                  Arbitrum One, verify every contract on Arbiscan. Crews, stencils and seasons are plain on-chain
-                  state.
+                  Sprays are priced in paint credits, not gas auctions. The full stack is live on Arbitrum Sepolia
+                  right now (chain 421614) and built for Arbitrum One. All 7 contracts are Sourcify-verified, and
+                  crews, stencils and seasons are plain on-chain state.
                 </p>
                 <div className="rail-tags">
-                  <span className="chip mono">Stylus + Solidity</span>
-                  <span className="chip mono">Verified on Arbiscan</span>
+                  <span className="chip mono">Live on Sepolia</span>
+                  <span className="chip mono">7 contracts verified</span>
                   <span className="chip mono">Open source</span>
                 </div>
               </article>
@@ -422,12 +422,12 @@ export default function LandingPage() {
               </p>
             </div>
             <div className="cta-actions">
-              <Link href="/play" className="btn btn-dark">
-                Start spraying
+              <Link href="/live" className="btn btn-dark">
+                Spray on live wall
                 <span aria-hidden="true">→</span>
               </Link>
-              <Link href="/screen" className="btn btn-outline-dark">
-                Big-screen mode
+              <Link href="/play" className="btn btn-outline-dark">
+                Try local demo
               </Link>
             </div>
           </div>

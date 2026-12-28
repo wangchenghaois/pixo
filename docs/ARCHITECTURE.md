@@ -30,7 +30,8 @@
 
 | Contract | Language | Responsibility |
 |---|---|---|
-| `WallEngine` (`stylus/src/lib.rs`) | Rust / Stylus SDK 0.10.10 | Authoritative wall state, `quote`, `paint`, `resetWall`, `controlShare`, `topCrew`, `wallWords`, `renderSvg`; one-time `setGame` by `owner` |
+| `WallEngine` (`stylus/src/lib.rs`) | Rust / Stylus SDK 0.10.10 | Authoritative wall state, `quote`, `paint`, `resetWall`, `controlShare`, `topCrew`, `wallWords`, `renderSvg`; one-time `setGame` by `owner`. **Intended production engine; cannot be activated while the protocol-wide Stylus activation pause is in effect.** |
+| `WallEngineSolidity` (`contracts/src/WallEngineSolidity.sol`) | Solidity 0.8.28 | 1:1 EVM fallback of the same `IWallEngine` (same packing, cost rules, validation errors, tie-breaking, SVG). **Currently live on Arbitrum Sepolia** while Stylus activations are paused. 15 dedicated Foundry tests. |
 | `PixoGame` (`contracts/src/PixoGame.sol`) | Solidity 0.8.28 | Orchestrates a spray: wall id → crew check → active season → approved stencil → quote → `PaintShop.spendPaint` → `TemplateRegistry.useTemplate` (USDG royalty) → `WallEngine.paint` → `SeasonManager.recordContribution` → `StrokePainted`. Owner can start a season (also resets all walls), pause/unpause |
 | `PaintShop` | Solidity | Non-transferable paint credits, daily faucet (100 / 24h), USDG paint packs (1 USDG = 1,000 paint, min 0.1 USDG), spenders allowlist (`PixoGame`) |
 | `CrewRegistry` | Solidity | Crew creation (2–32 char name, id 1..4095), join/leave, owner moderation (`setCrewActive`), membership views |
@@ -90,11 +91,13 @@ The whole call is `nonReentrant` and `whenNotPaused`.
 ## 5. Web app (`web/`)
 
 - Next.js 16 App Router, React 19, TypeScript, plain CSS design system (`src/app/globals.css`).
-- Routes: `/` landing, `/play` wall + spray ticket + standings + live feed, `/crews`, `/templates`, `/rewards` (demo wallet, faucet, packs, sponsor pool, season/preview), `/screen` big-screen mode.
+- Routes: `/` landing, `/play` local demo wall + spray ticket + standings + feed, **`/live` live on-chain page wired to Arbitrum Sepolia via viem**, `/crews`, `/templates`, `/rewards` (demo wallet, faucet, packs, sponsor pool, season preview), `/screen` big-screen mode.
+- `src/lib/onchain.ts` holds the live Arbitrum Sepolia deployment addresses, ABIs (`parseAbi`), a public client + wall-word decoder, and wallet error helpers. `/live` reads walls, season, pools, templates, crews and `StrokePainted` events from chain, and sends transactions through an injected EVM wallet (`window.ethereum`): `createCrew`, `joinCrew`, `claimDailyPaint`, `MockUSDG.mint`, `approve`, `buyPaint`, `paint`, `sponsorPool`, `claimRoyalty`. It auto-switches/adds Arbitrum Sepolia. Read-only live mode works without any wallet; wallet signing needs a browser wallet (MetaMask/Rabby) to be verified manually.
+- `/live` reads are verified headlessly against the real Sepolia deployment (live wall cells, 25 painted cells on Sé, 2 USDG pool, 10 templates, crews and stroke feed all render; no console errors; 390 px no overflow).
 - `GameProvider` (`src/components/GameProvider.tsx`) holds the **local prototype state** in `localStorage` key `pixo-local-demo-v1`: 8 walls, crews, paint, USDG, season, pools, scores, template uses, events. State is loaded after mount and a splash is shown to avoid hydration mismatch. `src/lib/storage.ts` validates and sanitizes every stored field (walls, crews, pools, scores, events) and falls back to a fresh seeded board on corrupt/old data; `app/error.tsx` and `app/global-error.tsx` provide a "Reset demo data & reload" recovery screen if a client exception ever occurs.
 - Game rules mirrored in `src/lib/game.ts` using the exact contract encoding (`cell = crewId * 16 + colourIndex`, template byte `0` skip / `1..16` colour+1, costs 1/1/2). `src/lib/seed.ts` seeds a deterministic Genesis board and simulates demo rivals every 6.5 s.
 - Walls render on `<canvas>` at 32×32 with palette, mortar texture and a stencil ghost overlay; templates render as crisp SVGs (`TemplateGlyph`).
-- **Current gap:** the web UI is intentionally labelled as a local prototype demo and does not send on-chain transactions yet. Wiring it to the deployed contracts (viem reads, embedded wallet, `PixoGame.paint`, USDG approvals, indexer feed) is the next engineering step listed in `docs/DEPLOYMENTS.md`.
+- **Current status:** the web UI has two modes: `/play` + demo wallet/crews/stencils/rewards run on the local prototype store, while `/live` is wired to the live Arbitrum Sepolia contracts (read + injected-wallet writes). Embedding a social-login wallet / paymaster and hosting the app publicly are the next steps.
 
 ## 6. Indexer (`indexer/`)
 

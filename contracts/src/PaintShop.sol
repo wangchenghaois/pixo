@@ -85,7 +85,10 @@ contract PaintShop is Ownable, ReentrancyGuard {
         uint256 balanceBefore = usdg.balanceOf(treasury);
         usdg.safeTransferFrom(msg.sender, treasury, usdgAmount);
         // Guard against fee-on-transfer or non-standard tokens: treasury must receive the full amount.
-        if (usdg.balanceOf(treasury) - balanceBefore != usdgAmount) revert PurchaseTooSmall(usdgAmount, MIN_PURCHASE);
+        // When the treasury itself is the buyer the transfer is a no-op, so only check for other payers.
+        if (treasury != msg.sender && usdg.balanceOf(treasury) - balanceBefore != usdgAmount) {
+            revert PurchaseTooSmall(usdgAmount, MIN_PURCHASE);
+        }
 
         paintBalance[msg.sender] += credits;
         emit PaintPurchased(msg.sender, usdgAmount, credits);

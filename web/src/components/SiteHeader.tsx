@@ -9,6 +9,7 @@ import { formatNumber } from "@/lib/game";
 const NAV = [
   { href: "/", label: "Home" },
   { href: "/play", label: "Play" },
+  { href: "/live", label: "Live" },
   { href: "/crews", label: "Crews" },
   { href: "/templates", label: "Stencils" },
   { href: "/rewards", label: "Wallet" },
@@ -40,18 +41,27 @@ export function SiteHeader() {
         </nav>
 
         <div className="header-stats">
-          <Link href="/rewards" className="mini-stat" aria-label="Paint credits">
-            <span className="mini-stat-label">PAINT</span>
-            <span className="mini-stat-value">{formatNumber(state.paint)}</span>
-          </Link>
-          <Link href="/rewards" className="mini-stat" aria-label="USDG balance">
-            <span className="mini-stat-label">USDG</span>
-            <span className="mini-stat-value">{state.usdg.toFixed(2)}</span>
-          </Link>
-          <Link href="/crews" className="crew-chip" aria-label={`Active crew: ${activeCrew.name}`}>
-            <span className="crew-dot" style={{ backgroundColor: activeCrew.color }} />
-            <span>{activeCrew.name}</span>
-          </Link>
+          {pathname.startsWith("/live") ? (
+            <span className="live-pill">
+              <span className="pulse" aria-hidden="true" />
+              Live · Sepolia
+            </span>
+          ) : (
+            <>
+              <Link href="/rewards" className="mini-stat" aria-label="Paint credits">
+                <span className="mini-stat-label">PAINT</span>
+                <span className="mini-stat-value">{formatNumber(state.paint)}</span>
+              </Link>
+              <Link href="/rewards" className="mini-stat" aria-label="USDG balance">
+                <span className="mini-stat-label">USDG</span>
+                <span className="mini-stat-value">{state.usdg.toFixed(2)}</span>
+              </Link>
+              <Link href="/crews" className="crew-chip" aria-label={`Active crew: ${activeCrew.name}`}>
+                <span className="crew-dot" style={{ backgroundColor: activeCrew.color }} />
+                <span>{activeCrew.name}</span>
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </header>

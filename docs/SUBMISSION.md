@@ -64,17 +64,21 @@
 
 ## 5. Submission checklist (update as work completes)
 
-- [x] Stylus `WallEngine` implemented, tested (14 Rust tests), builds for WASM
-- [x] Solidity contracts implemented, tested (76 Foundry tests)
+- [x] Stylus `WallEngine` implemented, tested (14 Rust tests), builds for WASM (activation paused at protocol level)
+- [x] `WallEngineSolidity` 1:1 fallback implemented + tested (15 tests); live engine on Arbitrum Sepolia
+- [x] Solidity contracts implemented, tested (**92 Foundry tests**)
 - [x] Local anvil deployment verified end-to-end with deploy script
-- [x] Web prototype (local demo mode) built and browser-checked at desktop + mobile
-- [x] Indexer built (JSON endpoints) and typechecked
+- [x] **Arbitrum Sepolia deployment live**: 7 contracts, 10 templates, season 1; addresses + tx hashes in `docs/DEPLOYMENTS.md`
+- [x] **All 7 contracts Sourcify exact-match verified**
+- [x] **Live smoke test succeeded**: 11 real transactions covering crew, faucet, MockUSDG, buy paint, free + paid spray, royalty claim, district pool sponsor
+- [x] Web prototype (local demo mode) built and browser-checked at desktop + mobile; stale-state recovery hardened
+- [x] Indexer built; verified live against the Sepolia deployment
 - [x] Docs: README, ARCHITECTURE, ECONOMY, THREAT_MODEL, TESTING, DEPLOYMENTS
-- [ ] Frontend wired to contracts + wallet (viem/embedded wallet, USDG approvals)
-- [ ] Deploy `WallEngine` + stack to Arbitrum Sepolia (`WALL_ENGINE_ADDRESS`, `deployments/421614.json`)
-- [ ] Verify contracts on Arbiscan (Sepolia), publish ABI
-- [ ] Deploy to Arbitrum One (or decide Sepolia is the submission target), seed a small USDG demo pool if budget allows
-- [ ] Point indexer at deployed addresses; host indexer + web app (Vercel + Railway/Fly)
+- [x] Frontend wired to contracts + wallet (`/live`: viem reads + injected wallet writes for crew/paint/USDG/spray/sponsor/royalty; live read-only view verified headlessly; manual MetaMask pass pending)
+- [ ] Host web app + indexer publicly (Vercel/Railway or similar)
+- [ ] Arbiscan UI verification (Sourcify + Blockscout done; needs Etherscan API key for Arbiscan)
+- [ ] Transfer ownership to a Safe multisig; seed a small real USDG demo pool on Arbitrum One if budget allows
+- [ ] Re-deploy the Stylus `WallEngine` once new activations resume (or document fallback in submission)
 - [ ] Recruit testers, record real metrics in the video (no invented numbers)
 - [ ] Record and upload 3-minute video
 - [ ] Publish X thread and link it in the submission

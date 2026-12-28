@@ -1,0 +1,20 @@
+{
+  "admin": "0x47193859ec1a551543f5D70B4D7Cd693731e9aaD",
+  "artist": "0x47193859ec1a551543f5D70B4D7Cd693731e9aaD",
+  "chainId": 421614,
+  "crewRegistry": "0x9a9FDC380fd931f7247748F24B122f8352CE7BFe",
+  "engineType": "solidity-fallback",
+  "fallbackEngine": true,
+  "network": "arbitrum-sepolia",
+  "paintShop": "0xfCE1e5cF623055b38CFb5BebEF00906C2f5c379A",
+  "pixoGame": "0xBD8A2b63F75Fb6Dc3784130E3a6E641b90250D1B",
+  "project": "PIXO",
+  "seasonDuration": 604800,
+  "seasonId": 1,
+  "seasonManager": "0xdf460b152062C990aB26D2f750f358f9aa6Ed978",
+  "templateCount": 10,
+  "templateRegistry": "0x3492086577B012DCE918918ec70f14979FC8974A",
+  "treasury": "0x47193859ec1a551543f5D70B4D7Cd693731e9aaD",
+  "usdg": "0xbE3048aB9F3867D5a7Fd21cCED2f115d7DdD2ED0",
+  "wallEngine": "0x128D2773f42644E3D445F00e7DD19BC445AB903F"
+}

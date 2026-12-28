@@ -5,7 +5,7 @@ import {Script} from "forge-std/Script.sol";
 import {console2} from "forge-std/console2.sol";
 
 import {MockUSDG} from "../src/mocks/MockUSDG.sol";
-import {MockWallEngine} from "../src/mocks/MockWallEngine.sol";
+import {WallEngineSolidity} from "../src/WallEngineSolidity.sol";
 import {PaintShop} from "../src/PaintShop.sol";
 import {CrewRegistry} from "../src/CrewRegistry.sol";
 import {TemplateRegistry} from "../src/TemplateRegistry.sol";
@@ -14,23 +14,22 @@ import {PixoGame} from "../src/PixoGame.sol";
 import {IWallEngineAdmin} from "../src/interfaces/IWallEngineAdmin.sol";
 
 /// @title Deploy
-/// @notice Deploys the full PIXO Solidity stack, wires it to the Stylus wall engine and seeds
-///         ten official templates. Optionally starts the first season.
+/// @notice Deploys the full PIXO Solidity stack, wires it to the wall engine and seeds ten official
+///         templates. Optionally starts the first season.
 ///
 /// Required env:
 ///   PRIVATE_KEY               deployer private key (owner of the deployment)
-///   WALL_ENGINE_ADDRESS       address of the deployed Stylus WallEngine (Arbitrum One / Sepolia)
 /// Optional env:
-///   USDG_ADDRESS              default: real Paxos USDG on chain 42161, MockUSDG elsewhere (local)
+///   WALL_ENGINE_ADDRESS       address of a deployed Stylus WallEngine (or another IWallEngine).
+///                             If empty, deploys the 1:1 Solidity `WallEngineSolidity` fallback.
+///                             (Stylus activations have been paused on Arbitrum chains since
+///                             2026-10-02, so the fallback lets the game go live today.)
+///   USDG_ADDRESS              default: real Paxos USDG on chain 42161, MockUSDG elsewhere
 ///   TREASURY                  paint-pack revenue receiver (default: deployer)
 ///   ADMIN                     receives ownership at the end (default: deployer, e.g. a Safe)
 ///   ARTIST_ADDRESS            built-in template royalty receiver (default: deployer)
 ///   SEASON_DURATION           first season length in seconds (default: 7 days)
 ///   START_SEASON              "true"/"false" (default: true)
-///
-/// Local anvil usage: omit WALL_ENGINE_ADDRESS / USDG_ADDRESS on chain id 31337 to auto-deploy
-/// MockWallEngine + MockUSDG. On 42161 / 421614 WALL_ENGINE_ADDRESS is mandatory and MockWallEngine
-/// is never deployed.
 contract Deploy is Script {
     address internal constant USDG_ARBITRUM_ONE = 0x004B506865409877C9fA29bfb1ebA929984B9bbC;
     uint64 internal constant DEFAULT_SEASON_DURATION = 7 days;
@@ -49,13 +48,12 @@ contract Deploy is Script {
 
         vm.startBroadcast(pk);
 
-        bool mockWallEngine;
+        bool fallbackEngine;
         if (wallEngine == address(0)) {
-            if (block.chainid == 42161 || block.chainid == 421614) {
-                revert("WALL_ENGINE_ADDRESS is required on Arbitrum One / Arbitrum Sepolia");
-            }
-            wallEngine = address(new MockWallEngine());
-            mockWallEngine = true;
+            // Stylus activations are paused on Arbitrum One / Nova and Sepolia, so use the 1:1
+            // Solidity implementation of the same IWallEngine (same packing, pricing, ABI).
+            wallEngine = address(new WallEngineSolidity(deployer));
+            fallbackEngine = true;
         }
 
         address usdg = usdgEnv;
@@ -102,6 +100,7 @@ contract Deploy is Script {
         console2.log("PIXO deployed");
         console2.log("  chainId       ", block.chainid);
         console2.log("  wallEngine    ", wallEngine);
+        console2.log("  engineType    ", fallbackEngine ? "solidity-fallback" : "external/stylus");
         console2.log("  usdg          ", usdg);
         console2.log("  paintShop     ", address(shop));
         console2.log("  crewRegistry  ", address(crews));
@@ -128,7 +127,10 @@ contract Deploy is Script {
         vm.serializeUint(obj, "templateCount", templates.templateCount());
         vm.serializeUint(obj, "seasonId", seasonId);
         vm.serializeUint(obj, "seasonDuration", seasonDuration);
-        string memory json = vm.serializeBool(obj, "mockWallEngine", mockWallEngine);
+        vm.serializeBool(obj, "fallbackEngine", fallbackEngine);
+        string memory json = vm.serializeString(
+            obj, "engineType", fallbackEngine ? "solidity-fallback" : "external/stylus"
+        );
         string memory path = string.concat("deployments/", vm.toString(block.chainid), ".json");
         vm.writeJson(json, path);
         console2.log("Deployment written to", path);

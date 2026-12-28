@@ -65,6 +65,8 @@ Foundry tests cover 1–5 and 6–7 via unit/integration/fuzz tests (`contracts/
 - **Indexer is in-memory** (no persistence/reorg handling).
 - **Paymaster / account abstraction** not implemented; friction and sponsored gas are future work.
 - **No on-chain content filtering**: approved-template whitelist + crew deactivation are manual; a community template market would need staking/challenges and a reporting process.
+- **Live testnet status**: Arbitrum Sepolia uses `WallEngineSolidity` because Stylus activations are paused (see `docs/DEPLOYMENTS.md` §2). The Solidity fallback has identical behaviour for the tested surface; the Rust engine has not yet been exercised on a live chain.
+- **Testnet admin is the deployer EOA** (not a multisig yet); production must transfer ownership to a Safe + timelock and split roles.
 - **Fixed economic constants**: parameters are compile-time constants; tuning requires redeploy.
 - **Blockchain-level MEV/ordering**: sprays are public; Arbitrum sequencing risk is minimal but not mitigated with commit-reveal (not required for a territory game; last-move advantage exists in the final block before season end — consider a short settlement delay/randomness in future seasons).
 - **Stylus-specific risk**: Stylus VM / SDK version compatibility; `Cargo.lock` pins `alloy-sol-types 1.7.3` and `syn-solidity 1.7.3` because newer syn-solidity (1.8+) requires syn 3 and breaks `stylus-proc 0.10.10`. Keep those pins until SDK update.

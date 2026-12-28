@@ -54,6 +54,21 @@ contract PaintShopTest is Test {
         assertEq(usdg.balanceOf(address(shop)), 0); // funds go straight to treasury
     }
 
+    function test_BuyPaint_TreasuryIsAlsoBuyer() public {
+        address selfTreasury = makeAddr("selfTreasury");
+        PaintShop selfShop = new PaintShop(address(usdg), selfTreasury);
+        usdg.mint(selfTreasury, 10e6);
+
+        vm.startPrank(selfTreasury);
+        usdg.approve(address(selfShop), type(uint256).max);
+        uint256 credits = selfShop.buyPaint(1e6);
+        vm.stopPrank();
+
+        assertEq(credits, 1_000);
+        assertEq(selfShop.paintBalance(selfTreasury), 1_000);
+        assertEq(usdg.balanceOf(selfTreasury), 10e6); // self-transfer leaves balance unchanged
+    }
+
     function test_BuyPaint_MinimumBoundary() public {
         uint256 minimum = shop.MIN_PURCHASE();
         vm.prank(alice);

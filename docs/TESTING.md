@@ -9,11 +9,14 @@ Everything below was executed on 2026-12-28 in this workspace (Windows host + WS
 | Stylus engine (Rust) | `cargo test` in `stylus/` | **14 passed, 0 failed** |
 | Stylus engine WASM build | `cargo build --release --target wasm32-unknown-unknown` | Builds `target/wasm32-unknown-unknown/release/pixo_wall_engine.wasm` |
 | Stylus ABI export | `cargo run --features export-abi` | Emits Solidity interface matching `contracts/src/interfaces/IWallEngine.sol` |
-| Solidity contracts | `forge test` in `contracts/` | **76 passed, 0 failed, 0 skipped** across 5 suites |
+| Solidity contracts | `forge test` in `contracts/` | **92 passed, 0 failed, 0 skipped** across 6 suites |
 | Local end-to-end deploy | `bash scripts/test-deploy-local.sh` (anvil) | Deploys 7 contracts, wires them, seeds 10 templates, starts season 1 |
+| Arbitrum Sepolia deploy | `bash scripts/deploy-sepolia.sh` | 7 contracts live on `421614`; addresses + tx hashes in `docs/DEPLOYMENTS.md` |
+| Contract verification | `bash scripts/verify-sourcify.sh` | **7/7 Sourcify exact match** (`creationMatch` + `runtimeMatch`) |
+| Live smoke test | `bash scripts/smoke-sepolia.sh` | 11 real transactions succeeded: crew, faucet, mock USDG, buy paint, 2 sprays (free + paid royalty), royalty claim, pool sponsor; state verified via `cast call` |
 | Web app build | `pnpm build` in `web/` | TypeScript + production build pass; 6 app routes + icon |
-| Web app runtime checks | headless Chrome via Playwright at 1440×900 and 390×844 | No console errors; no horizontal overflow (`scrollWidth == innerWidth` on every route at 390 px); spray interaction verified (paint deducted, event recorded, localStorage persisted) |
-| Indexer | `pnpm typecheck && pnpm build` + local run | Builds; `/health`, `/state`, `/walls`, `/events` respond (empty-state mode) |
+| Web app runtime checks | headless Chrome via Playwright at 1440×900 and 390×844 | No console errors; no horizontal overflow (`scrollWidth == innerWidth` on every route at 390 px); spray interaction verified (paint deducted, event recorded, localStorage persisted); stale/corrupt localStorage cases pass |
+| Indexer | `pnpm typecheck && pnpm build` + live run | Builds; with the Sepolia deployment configured it indexes crews, 10 templates, season 1, wall 0 (25 painted cells, leader crew 1), pool 2 USDG and stroke events |
 
 ## 2. Stylus engine tests (`stylus/src/lib.rs`)
 
@@ -59,12 +62,13 @@ with `Cargo.lock` holding `syn-solidity 1.7.3`. Do not `cargo update` those crat
 | `TemplateRegistry.t.sol` | community mint (unapproved), builtin mint (approved), validation (dims, length, empty, colour >16, royalty cap), approval only owner, use only game, royalty pull + creator claim + double-claim revert, zero-royalty use without USDG, royalty update rules, setGame once, interface support, fuzz royalty cap |
 | `SeasonManager.t.sol` | start season (duration bounds, only game, previous-unsettled guard), activeSeasonId transitions, sponsor pools & reverts, contribution recording rules, settle timing/settlement, pro-rata claims, double claim, non-contributor, blank-wall unallocated pool sweep, allocated pool cannot be swept, second season after settlement, fuzz prizes never exceed pool and dust ≤ 1 base unit |
 | `PixoGame.t.sol` | full integration flow with `MockWallEngine` + `MockUSDG`: crews, faucet, USDG pack, stencil royalty, spray, scores, sponsor pool, settle, pro-rata claims, next season resets walls; quotes; not-in-crew / invalid wall / no active season / unapproved or missing template / insufficient paint / unapproved royalty; pause & owner-only controls; free zero-royalty path; constructor checks |
+| `WallEngineSolidity.t.sol` | 15 tests for the live fallback engine: constructor / one-time `setGame`, access control, blank quotes, empty bytes skipped, paint + own repaint + rival cover costs, word-boundary crossing, control share / top crew / tie-break, overwritten ownership, reset, validation errors, SVG output, fuzz `quote == paint` + accounting invariant |
 
 Run:
 
 ```bash
 cd contracts
-forge test            # 76 tests
+forge test            # 92 tests
 forge test -vvv --match-test test_FullSeasonFlow
 bash ../scripts/test-deploy-local.sh   # anvil deploy smoke test (from repo root)
 ```
@@ -85,6 +89,7 @@ Manual/automated checks performed with headless Chrome:
 - `/` (1440×900, 390×844): hero, demo wall preview, step cards, rails, city board, CTA all render; no console errors.
 - `/play`: selecting a district/template, moving the anchor, clicking **Spray** deducts paint (e.g. Moldura 4×4 from a seeded wall cost 26), records `+16 crew score`, adds a feed event, updates control shares and persists to `localStorage` across navigation.
 - `/crews`, `/templates`, `/rewards`, `/screen`: render without errors; `/rewards` grid has no empty gaps on desktop; `/screen` hides site chrome via `:has(.screen-page)`.
+- `/live` on-page checks against the real Arbitrum Sepolia deployment: live wall canvas, Season 1 countdown, Bloco do Sul leader, 10 on-chain templates, 2 USDG pool, active stroke feed with tx links, 7 contract links; no console errors; desktop + 390 px mobile no overflow.
 - 390 px overflow audit: `document.documentElement.scrollWidth === 390` on every route after fixing grid `min-width` issues in `.rails-*` and `.play-main`.
 - Demo actions verified: daily faucet, buy paint pack, add test USDG, sponsor pool, switch/create crew, rival simulation toggle, jump-to-season-end → start next season.
 - Stale/corrupt `localStorage` regression audit: partial old state (missing fields), invalid JSON, invalid walls/crews/pools/events, old version and empty crews all load cleanly through `sanitizeState` with zero page errors.
@@ -105,12 +110,24 @@ curl http://localhost:8787/walls
 curl http://localhost:8787/events?limit=10
 ```
 
-Observed: `/health` returns `{"ok":true,"chainId":421614,"rpcOk":true,"lastBlock":"...","updatedAt":...}`; empty-state endpoints return `[]` / `{}` with HTTP 200 (404 JSON with route list for unknown paths). Live-contract log ingestion has not been exercised against a deployed PixoGame yet.
+Observed against the live Arbitrum Sepolia deployment (`indexer/.env` points at `deployments/421614.json`, `START_BLOCK=341730000`):
 
-## 6. Not yet tested / open items
+- `/health`: `{"ok":true,"chainId":421614,"rpcOk":true,"lastBlock":"341734122","updatedAt":...}`
+- `/state`: season 1 active, 10 templates, crews `{1: Bloco do Sul}`, pools `{0: 2 USDG}`, wallLeaders `{0: 1}`, wallsPainted `[25,0,...]`, 21+ events including `PoolSponsored`, `RoyaltyClaimed`, `StrokePainted`, `ContributionRecorded`, `TemplateUsed`, `CrewCreated`, `TemplateCreated`.
+- Empty-state mode (no addresses) also returns valid JSON on all endpoints; unknown paths return 404 with the route list.
 
-- No deployed Stylus engine on Arbitrum Sepolia yet; native TestVM + WASM build only.
-- No live testnet fork/integration test with the real Stylus contract and real USDG token (Foundry fork tests are a recommended next step; mainnet USDG address is `0x004B506865409877C9fA29bfb1ebA929984B9bbC`).
-- Frontend is not yet wired to on-chain read/write; current browser tests cover the local demo mode only.
-- No Slither/Aderyn run yet (forge lint is available in Forge 1.11 and reports style warnings; run static analyzers before any real deployment).
-- No load/stress test of `WallEngine.paint` gas on a live Arbitrum chain; an estimate should be captured after the first Sepolia deploy.
+## 6. Verified live on Arbitrum Sepolia (2026-12-28)
+
+- `scripts/deploy-sepolia.sh`: 7 contracts deployed; `WallEngineSolidity` fallback used because Stylus activations are paused protocol-wide (see `docs/DEPLOYMENTS.md` §2).
+- `scripts/verify-deployment.sh`: all wiring checks pass (`wallEngine.game == PixoGame`, owners, season 1 active, 10 templates, MockUSDG 6 decimals, topCrew(0)=1 after smoke).
+- `scripts/smoke-sepolia.sh`: 11 transactions all succeeded; final state: crew 1, paint 1075, USDG 3.0, 25 cells painted on Sé, template #6 uses 1, pool 2 USDG, claimable royalties 0.
+- `scripts/verify-sourcify.sh`: all 7 contracts returned Sourcify `match` (creation + runtime).
+- Indexer live-mode verified (see §5).
+
+## 7. Not yet tested / open items
+
+- **Stylus on-chain activation/deploy**: impossible while the Arbitrum-wide pause is active; Rust engine verified natively (TestVM + WASM build) and ABI-exported only.
+- **Arbitrum One mainnet / Robinhood Chain**: not deployed yet; no mainnet USDG fork test yet (mainnet USDG address is `0x004B506865409877C9fA29bfb1ebA929984B9bbC`).
+- **Frontend**: local demo and `/live` read-only view verified headlessly; `/live` wallet signing (MetaMask/Rabby) still needs a manual end-to-end test with a browser extension. The app is not hosted publicly yet.
+- Static analyzers (Slither/Aderyn) and an independent audit have not been run yet; `forge lint` reports style warnings only. The admin is still a deployer EOA, not a multisig, on Sepolia.
+- No load/stress test of `WallEngineSolidity` / `PixoGame.paint` gas at scale on a live chain yet; a normal spray in the smoke test succeeded cheaply (~0.00005–0.0001 ETH total per action on Sepolia).
