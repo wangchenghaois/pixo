@@ -1,0 +1,14 @@
+# Build artifacts
+out/
+cache/
+broadcast/
+deployments/local.json
+
+# Env
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db

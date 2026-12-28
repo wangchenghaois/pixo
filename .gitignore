@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Frontend
+.next/
+out/
+*.tsbuildinfo
+
+# Rust / Stylus
+target/
+**/target/
+
+# Foundry
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+contracts/deployments/*.json
+!contracts/deployments/.gitkeep
+
+# Indexer
+indexer/dist/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+**/.env
+!**/.env.example
+
+# OS / editors / logs
+.DS_Store
+Thumbs.db
+*.log
+screenshots/*-full.png
