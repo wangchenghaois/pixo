@@ -87,6 +87,8 @@ Manual/automated checks performed with headless Chrome:
 - `/crews`, `/templates`, `/rewards`, `/screen`: render without errors; `/rewards` grid has no empty gaps on desktop; `/screen` hides site chrome via `:has(.screen-page)`.
 - 390 px overflow audit: `document.documentElement.scrollWidth === 390` on every route after fixing grid `min-width` issues in `.rails-*` and `.play-main`.
 - Demo actions verified: daily faucet, buy paint pack, add test USDG, sponsor pool, switch/create crew, rival simulation toggle, jump-to-season-end → start next season.
+- Stale/corrupt `localStorage` regression audit: partial old state (missing fields), invalid JSON, invalid walls/crews/pools/events, old version and empty crews all load cleanly through `sanitizeState` with zero page errors.
+- Full click-through E2E (Playwright, desktop Chrome): 23 interactions across `/`, `/play`, `/crews`, `/rewards`, `/templates`, `/screen` with 0 page errors / console errors.
 
 Screenshots saved in [`../screenshots/`](../screenshots): `desktop-home.png`, `desktop-play.png`, `mobile-home.png`, `mobile-play.png`, `mobile-rewards.png`.
 

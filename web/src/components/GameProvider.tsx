@@ -20,8 +20,9 @@ import {
   clampAnchor,
   quotePlacement,
 } from "@/lib/game";
-import { STORAGE_KEY, STATE_VERSION, TEMPLATE_BY_ID, DEMO_INITIAL } from "@/lib/data";
+import { STORAGE_KEY, TEMPLATE_BY_ID, DEMO_INITIAL } from "@/lib/data";
 import { createInitialState, runRivalSpray } from "@/lib/seed";
+import { loadStoredState } from "@/lib/storage";
 import type { Crew, GameState, Quote, StrokeEvent } from "@/lib/types";
 
 type ActionResult<T = undefined> = { ok: true; value: T } | { ok: false; error: string };
@@ -71,27 +72,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const stateRef = useRef<GameState | null>(null);
 
   // Load persisted demo state after mount (never on the server / during hydration).
+  // `loadStoredState` sanitises every field so stale or corrupt localStorage can never crash a page.
   useEffect(() => {
-    let initial: GameState;
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Partial<GameState>;
-        const valid =
-          parsed &&
-          parsed.version === STATE_VERSION &&
-          Array.isArray(parsed.walls) &&
-          parsed.walls.length === 8 &&
-          Array.isArray(parsed.crews) &&
-          typeof parsed.paint === "number" &&
-          typeof parsed.usdg === "number";
-        initial = valid ? (parsed as GameState) : createInitialState();
-      } else {
-        initial = createInitialState();
-      }
-    } catch {
-      initial = createInitialState();
-    }
+    const initial = loadStoredState();
     stateRef.current = initial;
     setState(initial);
     setNow(Date.now());
