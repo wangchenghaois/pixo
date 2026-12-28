@@ -16,6 +16,7 @@ Everything below was executed on 2026-12-28 in this workspace (Windows host + WS
 | Live smoke test | `bash scripts/smoke-sepolia.sh` | 11 real transactions succeeded: crew, faucet, mock USDG, buy paint, 2 sprays (free + paid royalty), royalty claim, pool sponsor; state verified via `cast call` |
 | Web app build | `pnpm build` in `web/` | TypeScript + production build pass; 6 app routes + icon |
 | Web app runtime checks | headless Chrome via Playwright at 1440×900 and 390×844 | No console errors; no horizontal overflow (`scrollWidth == innerWidth` on every route at 390 px); spray interaction verified (paint deducted, event recorded, localStorage persisted); stale/corrupt localStorage cases pass |
+| Public web + wallet E2E | headless Chrome on `https://wangchenghaois.github.io/pixo/live/` with injected EIP-1193 provider | **0 console errors**; 4 real transactions via UI buttons: mint 5 test USDG, buy 1,000 paint, spray free Estrela on República, sponsor República 1 USDG; UI balances/feed/pool updated correctly. Tx hashes in `docs/DEPLOYMENTS.md` §5.1 |
 | Indexer | `pnpm typecheck && pnpm build` + live run | Builds; with the Sepolia deployment configured it indexes crews, 10 templates, season 1, wall 0 (25 painted cells, leader crew 1), pool 2 USDG and stroke events |
 
 ## 2. Stylus engine tests (`stylus/src/lib.rs`)

@@ -745,7 +745,11 @@ export default function LivePage() {
                     <span className="crew-dot" style={{ backgroundColor: crewColor(leaderCrew.id) }} />
                     <span>
                       <strong>{leaderCrew.name}</strong> leads ·{" "}
-                      {Math.round(((shares[0]?.cells ?? 0) / 1024) * 100)}%
+                      {(() => {
+                        const cells = shares[0]?.cells ?? 0;
+                        const pct = (cells / 1024) * 100;
+                        return cells > 0 && pct < 1 ? "<1%" : `${Math.round(pct)}%`;
+                      })()}
                     </span>
                   </span>
                 ) : (

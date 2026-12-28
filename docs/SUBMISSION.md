@@ -104,7 +104,7 @@
 - [x] Public GitHub repo pushed: **https://github.com/wangchenghaois/pixo** (`main` + `gh-pages`)
 - [x] Public web app live on GitHub Pages: **https://wangchenghaois.github.io/pixo/** (verified headlessly: `/live` loads real chain data, 0 console errors / 0 failed requests, desktop + mobile)
 - [ ] Host indexer publicly (optional — Render blueprint ready in `render.yaml`)
-- [ ] Manual MetaMask pass on the public `/live` URL
+- [x] Public `/live` wallet write flow E2E passed (injected EIP-1193 provider, 4 real tx: mint test USDG, buy paint, spray on República, sponsor pool; 0 console errors). Optional manual MetaMask extension click-through still recommended before video recording.
 - [ ] Arbiscan UI verification (needs Etherscan API key; Sourcify + Blockscout done)
 - [ ] Transfer ownership to a Safe multisig; Arbitrum One mainnet deployment when budget allows
 - [ ] Record and upload the 3-minute video

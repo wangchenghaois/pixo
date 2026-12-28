@@ -165,7 +165,12 @@ export default function PlayPage() {
                   <span className="leader-chip">
                     <span className="crew-dot" style={{ backgroundColor: leaderCrew.color }} />
                     <span>
-                      <strong>{leaderCrew.name}</strong> leads · {Math.round(((shares[0]?.cells ?? 0) / 1024) * 100)}%
+                      <strong>{leaderCrew.name}</strong> leads ·{" "}
+                      {(() => {
+                        const cells = shares[0]?.cells ?? 0;
+                        const pct = (cells / 1024) * 100;
+                        return cells > 0 && pct < 1 ? "<1%" : `${Math.round(pct)}%`;
+                      })()}
                     </span>
                   </span>
                 ) : (

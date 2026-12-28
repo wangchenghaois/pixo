@@ -152,6 +152,21 @@ Result: 25 cells painted by crew 1 on Sé (Moldura 16 cells + Cruz 9 cells), `pa
 
 > Note: the deployer is both treasury and player in this smoke test. This exposed an edge case in `PaintShop.buyPaint` (balance-delta check fails when buyer == treasury); fixed in `PaintShop.sol` with a regression test and the stack was redeployed. The addresses above are the corrected deployment.
 
+### 5.1 Public `/live` wallet E2E (GitHub Pages + injected EIP-1193 provider)
+
+After the GitHub Pages deploy, the public page `https://wangchenghaois.github.io/pixo/live/` was driven end-to-end in headless Chrome with an injected EIP-1193 provider (`window.ethereum`) whose signing calls were handled locally in Node with the deployer key (the key never entered the page). The real UI buttons sent real transactions:
+
+| UI action | Tx hash | Result |
+|---|---|---|
+| **Mint 5 test USDG** | `0xfe00bfd7f145c23bd0fd64e95244bc9e5b537d42b176594a8ddfa134014c8c74` | USDG 3.00 → 8.00 |
+| **Buy 1,000 paint (1 USDG)** | `0xa2c7c972c2f88886ff3ddda7794df5e6418e5ff20e0019de04aadd100e9416d6` | paint 1,075 → 2,075 (USDG unchanged: deployer is also treasury, self-transfer) |
+| **Spray Estrela on República** (free stencil) | `0x84a5eadf52de8ff1c67607995c6e05f1c6ea856d73f015d27c7aee9f57f24d25` | República leader becomes Bloco do Sul; feed top “Bloco do Sul sprayed Estrela on República +5 cells”; paint 2,075 → 2,070 |
+| **Sponsor República with 1.00 USDG** | `0xd7e2a23101bb3b0d5449cb31d03ab82e655854f39b4abf6bd986095cc5fd1ccc` | República pool 0 → 1.00 USDG; USDG 8.00 → 7.00 |
+
+Page console errors: **0**. Deployer ETH remaining after all tests: ≈ `0.00950 ETH`.
+
+> This used an injected EIP-1193 shim (same JSON-RPC surface as MetaMask) rather than the MetaMask extension UI. A quick manual click-through in a browser with MetaMask/Rabby is still recommended before recording the demo video.
+
 ## 6. Local anvil verification (reproducible)
 
 ```bash
