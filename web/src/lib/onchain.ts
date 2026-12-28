@@ -7,7 +7,8 @@ import type { TemplateDef } from "./types";
 /** Live deployment on Arbitrum Sepolia (see docs/DEPLOYMENTS.md). */
 export const LIVE_CHAIN_ID = 421614;
 export const LIVE_CHAIN_ID_HEX = "0x66EEE";
-export const LIVE_RPC_URL = "https://sepolia-rollup.arbitrum.io/rpc";
+/** Override with NEXT_PUBLIC_LIVE_RPC_URL at build time for a dedicated RPC endpoint. */
+export const LIVE_RPC_URL = process.env.NEXT_PUBLIC_LIVE_RPC_URL || "https://sepolia-rollup.arbitrum.io/rpc";
 export const LIVE_EXPLORER = "https://sepolia.arbiscan.io";
 export const LIVE_DEPLOY_BLOCK = 341730000n;
 
