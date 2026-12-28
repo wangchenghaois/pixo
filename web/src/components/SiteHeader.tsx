@@ -23,7 +23,7 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="wrap header-inner">
-        <Link href="/" className="brand" aria-label="PIXO home">
+        <Link prefetch={false} href="/" className="brand" aria-label="PIXO home">
           <span className="brand-mark">PIXO</span>
           <span className="brand-dot" aria-hidden="true" />
           <span className="brand-sub">SP</span>
@@ -33,7 +33,7 @@ export function SiteHeader() {
           {NAV.map((item) => {
             const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
             return (
-              <Link key={item.href} href={item.href} className={`nav-link ${active ? "is-active" : ""}`}>
+              <Link prefetch={false} key={item.href} href={item.href} className={`nav-link ${active ? "is-active" : ""}`}>
                 {item.label}
               </Link>
             );
@@ -48,15 +48,15 @@ export function SiteHeader() {
             </span>
           ) : (
             <>
-              <Link href="/rewards" className="mini-stat" aria-label="Paint credits">
+              <Link prefetch={false} href="/rewards" className="mini-stat" aria-label="Paint credits">
                 <span className="mini-stat-label">PAINT</span>
                 <span className="mini-stat-value">{formatNumber(state.paint)}</span>
               </Link>
-              <Link href="/rewards" className="mini-stat" aria-label="USDG balance">
+              <Link prefetch={false} href="/rewards" className="mini-stat" aria-label="USDG balance">
                 <span className="mini-stat-label">USDG</span>
                 <span className="mini-stat-value">{state.usdg.toFixed(2)}</span>
               </Link>
-              <Link href="/crews" className="crew-chip" aria-label={`Active crew: ${activeCrew.name}`}>
+              <Link prefetch={false} href="/crews" className="crew-chip" aria-label={`Active crew: ${activeCrew.name}`}>
                 <span className="crew-dot" style={{ backgroundColor: activeCrew.color }} />
                 <span>{activeCrew.name}</span>
               </Link>

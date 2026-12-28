@@ -175,7 +175,7 @@ export default function CrewsPage() {
                 member&apos;s share of the crew&apos;s score — pull-claimed, never pushed.
               </li>
             </ol>
-            <Link href="/play" className="btn btn-secondary btn-block">
+            <Link prefetch={false} href="/play" className="btn btn-secondary btn-block">
               Go to the wall
               <span aria-hidden="true">→</span>
             </Link>

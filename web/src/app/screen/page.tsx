@@ -62,7 +62,7 @@ export default function ScreenPage() {
             >
               Auto-rotate: {auto ? "ON" : "OFF"}
             </button>
-            <Link href="/play" className="btn btn-secondary btn-sm">
+            <Link prefetch={false} href="/play" className="btn btn-secondary btn-sm">
               Back to play
             </Link>
           </div>

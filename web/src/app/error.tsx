@@ -8,7 +8,8 @@ function resetDemoAndGoHome() {
   } catch {
     // Storage may be unavailable; the reload still helps with stale chunks.
   }
-  window.location.assign("/");
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+  window.location.assign(`${basePath}/`);
 }
 
 export default function ErrorPage({

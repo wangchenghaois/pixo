@@ -17,7 +17,8 @@ function resetDemoAndGoHome() {
   } catch {
     // Ignore storage errors; a full reload is still the best recovery.
   }
-  window.location.assign("/");
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+  window.location.assign(`${basePath}/`);
 }
 
 export default function GlobalError({ error }: { error: Error & { digest?: string }; reset: () => void }) {

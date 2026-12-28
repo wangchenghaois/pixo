@@ -23,7 +23,7 @@ export default function TemplatesPage() {
           </p>
         </div>
         <div className="page-head-side">
-          <Link href="/play" className="btn btn-primary">
+          <Link prefetch={false} href="/play" className="btn btn-primary">
             Use a stencil
             <span aria-hidden="true">→</span>
           </Link>
@@ -83,7 +83,7 @@ export default function TemplatesPage() {
             whenever they want. Official stencils are pre-approved, community submissions start in review.
           </p>
         </div>
-        <Link href="/rewards" className="btn btn-secondary">
+        <Link prefetch={false} href="/rewards" className="btn btn-secondary">
           See USDG flows
           <span aria-hidden="true">→</span>
         </Link>

@@ -302,7 +302,7 @@ export default function PlayPage() {
             {error && (
               <p className="feedback feedback-err" role="alert">
                 {error}{" "}
-                <Link href="/rewards" className="inline-link">
+                <Link prefetch={false} href="/rewards" className="inline-link">
                   Open wallet →
                 </Link>
               </p>
@@ -317,7 +317,7 @@ export default function PlayPage() {
                 <span className="mini-tag">Your USDG</span>
                 <strong className="mono">{state.usdg.toFixed(2)}</strong>
               </div>
-              <Link href="/rewards" className="inline-link">
+              <Link prefetch={false} href="/rewards" className="inline-link">
                 Top up →
               </Link>
             </div>

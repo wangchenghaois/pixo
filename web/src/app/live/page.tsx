@@ -933,7 +933,7 @@ export default function LivePage() {
                 <span className="mini-tag">Wallet actions</span>
                 <h3>{account ? shortAddr(account) : "Connect a wallet"}</h3>
               </div>
-              <Link href="/rewards" className="inline-link">
+              <Link prefetch={false} href="/rewards" className="inline-link">
                 Demo wallet →
               </Link>
             </div>

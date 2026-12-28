@@ -102,11 +102,11 @@ export default function LandingPage() {
               cell by cell, and hold your district until the season ends — settled in USDG on Arbitrum.
             </p>
             <div className="hero-actions">
-              <Link href="/live" className="btn btn-primary">
+              <Link prefetch={false} href="/live" className="btn btn-primary">
                 Spray on live wall
                 <span aria-hidden="true">→</span>
               </Link>
-              <Link href="/play" className="btn btn-secondary">
+              <Link prefetch={false} href="/play" className="btn btn-secondary">
                 Try local demo
               </Link>
             </div>
@@ -397,7 +397,7 @@ export default function LandingPage() {
                 Local prototype: rival crews are simulated in your browser. No real users, funds or transactions are
                 involved on this page.
               </p>
-              <Link href="/play" className="btn btn-primary btn-block">
+              <Link prefetch={false} href="/play" className="btn btn-primary btn-block">
                 Open the wall
                 <span aria-hidden="true">→</span>
               </Link>
@@ -422,11 +422,11 @@ export default function LandingPage() {
               </p>
             </div>
             <div className="cta-actions">
-              <Link href="/live" className="btn btn-dark">
+              <Link prefetch={false} href="/live" className="btn btn-dark">
                 Spray on live wall
                 <span aria-hidden="true">→</span>
               </Link>
-              <Link href="/play" className="btn btn-outline-dark">
+              <Link prefetch={false} href="/play" className="btn btn-outline-dark">
                 Try local demo
               </Link>
             </div>
