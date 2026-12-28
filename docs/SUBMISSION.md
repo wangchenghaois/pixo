@@ -11,10 +11,10 @@
 - **Short description (≤ 300 chars)**:
   > PIXO is a São Paulo street-art turf-war game on Arbitrum. Crews spray stencils on on-chain district walls, cover rivals and fight for control. Paint, stencil royalties and sponsored prize pools settle in Paxos USDG. Built with a Stylus (Rust) engine and verified contracts.
 - **Track**: Promising Products / product track (+ $30k milestone grants)
-- **Links** (fill before submitting):
-  - Repo: `<public GitHub URL>`
-  - Live app: `<Vercel URL>` → `/live` (on-chain) and `/play` (local demo)
-  - Indexer: `<Render URL>/state`
+- **Links**:
+  - Repo: **https://github.com/wangchenghaois/pixo**
+  - Live app: **https://wangchenghaois.github.io/pixo/** → on-chain: **https://wangchenghaois.github.io/pixo/live/** · demo: **https://wangchenghaois.github.io/pixo/play/**
+  - Indexer: `<Render URL>/state` (optional; local verified)
   - 3-minute video: `<YouTube/Loom URL>`
   - X thread: `<URL>`
   - Contracts: `contracts/deployments/421614.json`
@@ -101,13 +101,15 @@
 - [x] Indexer live against the deployment; Docker + `render.yaml` ready
 - [x] Web app: local demo + **`/live` on-chain mode** (viem reads + injected wallet writes); read-only live view verified headlessly at desktop + mobile
 - [x] Docs: README, ARCHITECTURE, ECONOMY, THREAT_MODEL, TESTING, DEPLOYMENTS, HOSTING
-- [ ] Push repo to public GitHub (`docs/HOSTING.md` §1)
-- [ ] Host web (Vercel) + indexer (Render/Railway) and run manual MetaMask pass on the hosted URL
+- [x] Public GitHub repo pushed: **https://github.com/wangchenghaois/pixo** (`main` + `gh-pages`)
+- [x] Public web app live on GitHub Pages: **https://wangchenghaois.github.io/pixo/** (verified headlessly: `/live` loads real chain data, 0 console errors / 0 failed requests, desktop + mobile)
+- [ ] Host indexer publicly (optional — Render blueprint ready in `render.yaml`)
+- [ ] Manual MetaMask pass on the public `/live` URL
 - [ ] Arbiscan UI verification (needs Etherscan API key; Sourcify + Blockscout done)
 - [ ] Transfer ownership to a Safe multisig; Arbitrum One mainnet deployment when budget allows
 - [ ] Record and upload the 3-minute video
 - [ ] Publish the X thread
-- [ ] Create HackQuest project page, paste links, submit before **2027-02-28 23:59 São Paulo time** (2027-03-01 10:59 Beijing time)
+- [ ] Create HackQuest project page, paste the links above, submit before **2027-02-28 23:59 São Paulo time** (2027-03-01 10:59 Beijing time)
 - [ ] Keep all links live through judging (results around 2027-03-08)
 
 ## 8. $30,000 milestone grants application (draft)

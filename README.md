@@ -2,6 +2,8 @@
 
 **On-chain street-art turf war for São Paulo.** Built for the **Arbitrum Open House São Paulo — Online Buildathon**.
 
+**Live app:** https://wangchenghaois.github.io/pixo/ (on-chain: https://wangchenghaois.github.io/pixo/live/) · **Repo:** https://github.com/wangchenghaois/pixo
+
 Crews spray stencils onto district walls, cover rivals cell by cell and fight for neighborhood control. Paint packs, stencil royalties and sponsored district prize pools all settle in **Paxos USDG** on **Arbitrum One**. The packed wall engine is written in **Rust on Stylus**.
 
 > `PIXO: a Sao Paulo street-art turf-war game on Arbitrum One. Crews spray templates on walls, cover rivals and fight for neighborhood control. Paint, template royalties and brand-sponsored prize pools use Paxos USDG. Stylus powers pixel logic and on-chain SVG art.`
@@ -77,7 +79,7 @@ Local devnets and Arbitrum Sepolia have no native USDG, so `MockUSDG` (same 6-de
 | Solidity | **92/92 Foundry tests pass** across 6 suites (PaintShop, CrewRegistry, TemplateRegistry, SeasonManager, PixoGame integration, WallEngineSolidity). |
 | **Live on Arbitrum Sepolia** | **Deployed and smoke-tested end-to-end** — see addresses and tx hashes below. All 7 contracts are **Sourcify exact-match verified**. |
 | Deploy script | `Deploy.s.sol` runs end-to-end on local anvil and on Arbitrum Sepolia (7 contracts, 10 templates, season 1). |
-| Frontend | Next.js 16 production build passes (7 app routes + icon). Local demo (`/play`, crews, stencils, wallet, big screen) checked at 1440×900 and 390×844 with no overflow/errors. **`/live` reads the real Arbitrum Sepolia deployment via viem**: live walls, season countdown, pools, on-chain templates, crews, stroke events; wallet connect + injected-wallet transactions for create/join crew, faucet, mint test USDG, buy paint, spray, sponsor pool, claim royalties. Live read-only view verified headlessly (desktop + 390 px mobile, 0 errors); wallet signing requires a browser wallet to test manually. |
+| Frontend | **Public at https://wangchenghaois.github.io/pixo/** (GitHub Pages static export). Next.js 16 production build passes (7 app routes + icon). Local demo (`/play`, crews, stencils, wallet, big screen) checked at 1440×900 and 390×844 with no overflow/errors. **`/live` reads the real Arbitrum Sepolia deployment via viem**: live walls, season countdown, pools, on-chain templates, crews, stroke events; wallet connect + injected-wallet transactions for create/join crew, faucet, mint test USDG, buy paint, spray, sponsor pool, claim royalties. Public `/live` verified headlessly (0 console errors, 0 failed requests, live chain data rendered); wallet signing requires a browser wallet to test manually. |
 | Indexer | TypeScript build passes; running against the Arbitrum Sepolia deployment it indexes crews, 10 templates, season, pool, walls and stroke events (`/state`, `/walls`, `/events` verified). |
 
 ### Arbitrum Sepolia deployment (chain `421614`, 2026-12-28)
@@ -105,7 +107,7 @@ Sample tx hashes:
 - `sponsorPool`: `0xaa4e588ba7e5f5db781d5aa7ab34bb149b361e86dd381c86af468e269bc50f00`
 - Full deployment + smoke log: [`docs/DEPLOYMENTS.md`](docs/DEPLOYMENTS.md).
 
-Still open: public web/indexer hosting, manual wallet-extension E2E on a hosted domain, Arbiscan UI verification (Sourcify exact match already done), Arbitrum One mainnet deployment (needs budget; Stylus activation remains paused), Safe multisig ownership, demo video, X post, HackQuest submission.
+Still open: public indexer hosting (optional — web reads chain directly), manual wallet-extension E2E on the live domain, Arbiscan UI verification (Sourcify exact match already done), Arbitrum One mainnet deployment (needs budget; Stylus activation remains paused), Safe multisig ownership, demo video, X post, HackQuest submission.
 
 ### Quick start
 
@@ -145,10 +147,10 @@ On Windows, Foundry and Rust can run inside WSL (`scripts/wsl-setup.sh` + `scrip
 **Done:** Arbitrum Sepolia deployment (`deployments/421614.json`), Sourcify verification of all 7 contracts, live smoke test with 11 transactions, live indexer verification.
 
 **Next:**
-1. Host the web app (Vercel) + indexer publicly and run a manual wallet-extension pass on the hosted domain (MetaMask/Rabby on Arbitrum Sepolia).
+1. Run a manual MetaMask pass on https://wangchenghaois.github.io/pixo/live/ and record the 3-minute demo. (Indexer hosting on Render is optional — `/live` reads the chain directly.)
 2. Re-deploy the Stylus `WallEngine` as soon as Stylus activations resume, or extend to Arbitrum One / Robinhood Chain when funded and unblocked. `WallEngineSolidity` exposes the identical `IWallEngine` ABI, so only the engine address changes.
 3. Verify on Arbiscan (Sourcify exact match already done; an Etherscan API key is needed for Arbiscan UI verification), and transfer ownership to a Safe multisig.
-4. Record the 3-minute demo, publish repo + site + X thread, submit on HackQuest before **2027-02-28 23:59 São Paulo time**.
+4. Publish the X thread and submit the HackQuest project page with the live links before **2027-02-28 23:59 São Paulo time**.
 
 Known limitations and trust assumptions are documented in [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md). This code is an unaudited hackathon prototype.
 

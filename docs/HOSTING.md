@@ -2,14 +2,29 @@
 
 Everything is ready to publish; the remaining steps need the builder's own accounts (GitHub, Vercel/Netlify, Render/Railway). No secrets belong in the repo.
 
-## 0. What gets hosted
+## 0. What is hosted
 
-| Piece | Recommended host | Root directory | Notes |
-|---|---|---|---|
-| `web/` (Next.js 16) | Vercel (or Netlify / Cloudflare Pages) | `web` | Fully static pages; `/live` reads Arbitrum Sepolia directly via RPC |
-| `indexer/` (Node + viem) | Render (Blueprint included) / Railway / Fly.io | `indexer` | Dockerfile + `render.yaml` at repo root |
-| Contracts | Already live on Arbitrum Sepolia | — | `contracts/deployments/421614.json` |
-| Repo | GitHub public | repo root | MIT licensed; includes vendored OZ + forge-std under `contracts/lib` |
+| Piece | Where | Status |
+|---|---|---|
+| `web/` (Next.js 16) | **GitHub Pages** → https://wangchenghaois.github.io/pixo/ | **LIVE** (static export under `/pixo`; `/live` reads Arbitrum Sepolia directly via RPC) |
+| Repo | **GitHub** → https://github.com/wangchenghaois/pixo | **LIVE** (public, main + gh-pages branches) |
+| Contracts | Arbitrum Sepolia | **LIVE** (`contracts/deployments/421614.json`) |
+| `indexer/` (Node + viem) | Render blueprint / Railway / Fly / Docker | Optional (the web app reads chain directly) |
+
+### Updating the GitHub Pages site
+
+The `gh-pages` branch contains the built static export (including `.nojekyll`). To republish after web changes:
+
+```bash
+cd web
+GITHUB_PAGES=true NEXT_PUBLIC_BASE_PATH=/pixo pnpm build   # outputs web/out with basePath /pixo
+# copy web/out/* into a clean temp git repo on branch gh-pages and force-push:
+#   git push -f origin gh-pages
+```
+
+On Windows PowerShell: `$env:GITHUB_PAGES='true'; $env:NEXT_PUBLIC_BASE_PATH='/pixo'; pnpm build`. GitHub Pages auto-builds from `gh-pages` (source branch `gh-pages`, folder `/`). Normal `pnpm build` (no `GITHUB_PAGES`) still produces the regular Next server build for Vercel/local `pnpm start`.
+
+## 0.1 Alternative: Vercel + Render
 
 ## 1. Push to GitHub
 
